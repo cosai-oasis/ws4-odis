@@ -99,6 +99,11 @@ vocabulary respectively, listed because no ODIS role covers policy issuance —
 (see ODIS-L3-04). Under §8.2's declaration rules those two values are by
 themselves disqualifying for any profile claim, which is the honest position.
 
+An embedding can supply `RouterWiring.delegation_active` to check trusted local
+state for the loaded grant before each outbound tool call. The withdrawal test
+measures the Router's behavior after that state has been updated. The CLI has
+no revocation event source or measured propagation latency.
+
 **Three template fields are omitted rather than filled**, because every value the
 template offers would be an overclaim:
 

@@ -20,6 +20,7 @@ class ReasonCode(StrEnum):
     #: The Authority Grant's `expires_at` has passed. It confers nothing, so every
     #: call is refused regardless of the tool or the policy.
     GRANT_EXPIRED = "grant_expired"
+    DELEGATION_INACTIVE = "delegation_inactive"
     #: The bundle governs this family but declares no policy for this tool, and the
     #: family is `strict`.
     UNPOLICED_TOOL = "unpoliced_tool"

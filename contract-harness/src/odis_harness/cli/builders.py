@@ -305,12 +305,10 @@ VendorClientFactory = Callable[[VendorClientContext], McpClient]
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class RouterWiring:
-    """The two boundaries the Router needs that an Authority Grant does not supply.
+    """Dependencies the Router needs that an Authority Grant does not supply.
 
-    Grouped, and required, on purpose. The harness's central claim is that every external
-    boundary is a constructor-injected Protocol, so swapping a fixture for a production
-    implementation never touches the Router. Required rather than defaulted, so a caller
-    has to say what it is wiring and a stub cannot arrive unannounced.
+    Callers supply their context and vendor client factories explicitly. An embedding
+    with a local delegation status source can also supply a dispatch-time check.
 
     `signature_verifier` is deliberately NOT here:
     it is a *loader* concern, chosen only on the file path, and `build_router_signed`
@@ -319,6 +317,8 @@ class RouterWiring:
 
     context_factory: RuntimeContextFactory
     vendor_client_factory: VendorClientFactory
+    #: Nonblocking lookup against trusted local delegation state, after event receipt.
+    delegation_active: Callable[[Bundle], bool] | None = None
 
 
 def stub_context_factory() -> RuntimeContextFactory:
@@ -399,6 +399,7 @@ async def build_router_from_bundle(
         audit=audit,
         vendor_clients=clients,
         discovery=discovery,
+        delegation_active=wiring.delegation_active,
     )
 
 

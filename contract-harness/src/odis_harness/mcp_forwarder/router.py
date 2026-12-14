@@ -32,7 +32,7 @@ from odis_harness.mcp_forwarder.reason_codes import ReasonCode
 from odis_harness.mcp_forwarder.vendor_client import VendorUnreachable
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
     from typing import Any
 
     from mcp.server.auth.provider import TokenVerifier
@@ -80,6 +80,7 @@ class Router:
     vendor_clients: Mapping[str, McpClient]
     discovery: DiscoveryCache | None = None
     agent_id: str = DEFAULT_AGENT_ID
+    delegation_active: Callable[[Bundle], bool] | None = None
 
     async def serve(
         self,
@@ -264,6 +265,9 @@ class Router:
         arguments: Mapping[str, Any],
         runtime_context: RuntimeContext,
     ) -> ToolResult:
+        if self.delegation_active is not None and self.delegation_active(self.bundle) is not True:
+            self._refuse(runtime_context, family_name, tool, ReasonCode.DELEGATION_INACTIVE)
+
         try:
             # The call's trace id crosses the vendor leg, so one identifier spans the
             # agent, the gate, and the downstream service (ODIS-CC-01).

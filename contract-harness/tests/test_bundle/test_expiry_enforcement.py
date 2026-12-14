@@ -21,7 +21,7 @@ from odis_harness.mcp_forwarder.router import McpRefusal
 from tests import factories
 
 if TYPE_CHECKING:
-    from odis_harness.bundle import Family
+    from odis_harness.bundle import Bundle, Family
     from odis_harness.contracts import AuthzRequest
     from odis_harness.fixtures.vendor import InMemoryMcpClient
     from odis_harness.mcp_forwarder.policy import PolicyEvaluator
@@ -108,6 +108,32 @@ async def test_expiry_is_checked_before_the_permissive_passthrough() -> None:
         )
 
     assert exc.value.reason_code == ReasonCode.GRANT_EXPIRED
+    assert vendor.calls == []
+
+
+@pytest.mark.parametrize(
+    ("source_available", "expected_reason"),
+    [(True, "delegation_inactive"), (False, "internal_error")],
+)
+async def test_permissive_forward_requires_an_active_delegation(
+    *, source_available: bool, expected_reason: str
+) -> None:
+    def delegation_active(_grant: Bundle) -> bool:
+        if not source_available:
+            raise ConnectionError
+        return False
+
+    audit = factories.CapturingAuditSink()
+    family = factories.family(default_mode="permissive")
+    vendor = factories.in_memory_vendor(tools={"unpoliced_tool": "ok"})
+    router = factories.router(family, vendor=vendor, opa_binary="", audit=audit)
+    router.delegation_active = delegation_active
+
+    with pytest.raises(McpRefusal) as exc:
+        await router.forward("jira-prod", family, "unpoliced_tool", {})
+
+    assert exc.value.reason_code == expected_reason
+    assert audit.events[-1].reason_code == expected_reason
     assert vendor.calls == []
 
 
