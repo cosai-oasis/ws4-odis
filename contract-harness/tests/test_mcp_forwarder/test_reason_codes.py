@@ -11,6 +11,7 @@ from odis_harness.mcp_forwarder.reason_codes import ReasonCode
     ("member", "wire_value"),
     [
         (ReasonCode.GRANT_EXPIRED, "grant_expired"),
+        (ReasonCode.DELEGATION_INACTIVE, "delegation_inactive"),
         (ReasonCode.UNPOLICED_TOOL, "unpoliced_tool"),
         (ReasonCode.DENY, "deny"),
         (ReasonCode.POLICY_ERROR, "policy_error"),
@@ -43,6 +44,7 @@ def test_vocabulary_is_exactly_the_documented_set() -> None:
     """
     assert {r.value for r in ReasonCode} == {
         "grant_expired",
+        "delegation_inactive",
         "unpoliced_tool",
         "deny",
         "policy_error",
